@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RIZWAN RESTAURANT SOFTWARE- POS</title>
+
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#ff5722">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="KebabPOS">
+    <link rel="apple-touch-icon" href="icon-192.png">
+
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-overlay: rgba(18, 18, 18, 0.75);
+            --card-bg: rgba(30, 30, 30, 0.92);
+            --accent-orange: #ff5722;
+            --accent-gold: #f1c40f;
+            --accent-green: #27ae60;
+            --accent-red: #e74c3c;
+            --text-main: #ffffff;
+            --text-sub: #bdc3c7;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; user-select: none; }
+
+        body {
+            background-color: #121212;
+            color: var(--text-main);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            font-size: 14px;
+        }
+
+        .bg-slideshow {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2;
+            background-size: cover;
+            background-position: center;
+            transition: background-image 1.5s ease-in-out;
+            filter: brightness(0.85);
+        }
+
+        .bg-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-overlay);
+            z-index: -1;
+        }
+
+        .brand-header {
+            background: linear-gradient(135deg, #1e1e1e, #2c2c2c);
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--accent-orange);
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .brand-logo-title { display: flex; align-items: center; gap: 12px; }
+
+        .brand-logo {
+            width: 48px; height: 48px;
+            border-radius: 50%;
+            border: 2px solid var(--accent-gold);
+            background: #fff;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; overflow: hidden;
+        }
+
+        .brand-logo img { width: 100%; height: 100%; object-fit: cover; }
+
+        .brand-info h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.2rem; font-weight: 800;
+            color: var(--accent-gold); text-transform: uppercase; letter-spacing: 0.8px;
+        }
+
+        .brand-info p { font-size: 0.75rem; color: var(--text-sub); margin-top: 2px; }
+
+        .halal-badge {
+            background: var(--accent-green); color: white; padding: 4px 10px;
+            border-radius: 15px; font-size: 0.78rem; font-weight: 600;
+            display: inline-flex; align-items: center; gap: 4px;
+        }
+
+        .pwa-install-btn {
+            background: var(--accent-gold); color: #000; border: none;
+            padding: 6px 12px; border-radius: 20px; font-weight: 700;
+            cursor: pointer; display: none; font-size: 0.8rem;
+        }
+
+        .header-nav {
+            display: flex; gap: 8px; padding: 8px 16px;
+            background: rgba(20, 20, 20, 0.95); border-bottom: 1px solid #333;
+            backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 10; overflow-x: auto;
+        }
+
+        .nav-btn {
+            padding: 6px 14px; border: none; background: #2c3e50; color: white;
+            border-radius: 6px; font-weight: 600; cursor: pointer; transition: 0.3s;
+            font-size: 0.82rem; white-space: nowrap;
+        }
+
+        .nav-btn.active {
+            background: var(--accent-orange); box-shadow: 0 3px 10px rgba(255, 87, 34, 0.4);
+        }
+
+        .container { padding: 12px; max-width: 1200px; margin: 0 auto; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .category-fast-nav { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; }
+
+        .cat-chip {
+            background: rgba(42, 42, 42, 0.9); color: var(--accent-gold);
+            border: 1px solid var(--accent-gold); padding: 5px 12px;
+            border-radius: 16px; font-weight: 600; cursor: pointer;
+            white-space: nowrap; font-size: 0.8rem;
+        }
+
+        .cat-chip.active { background: var(--accent-gold); color: #000; }
+
+        .category-sec { margin-bottom: 20px; }
+        .category-title {
+            font-family: 'Montserrat', sans-serif; font-size: 1.1rem;
+            font-weight: 700; color: var(--accent-orange);
+            margin-bottom: 8px; border-bottom: 2px solid #333; padding-bottom: 4px;
+        }
+
+        .dishes-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px;
+        }
+
+        .dish-card {
+            background: var(--card-bg); border: 1px solid #444; border-radius: 8px;
+            padding: 0; cursor: pointer; transition: transform 0.2s;
+            display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+        }
+
+        .dish-card:hover { transform: translateY(-2px); border-color: var(--accent-orange); }
+        .dish-img { width: 100%; height: 110px; object-fit: cover; background: #222; }
+        .dish-content { padding: 8px; display: flex; flex-direction: column; justify-content: space-between; flex-grow: 1; }
+        .dish-title { font-size: 0.92rem; font-weight: 600; font-family: 'Montserrat', sans-serif; }
+        .dish-desc { font-size: 0.72rem; color: var(--text-sub); margin-bottom: 6px; }
+        .dish-price { font-size: 1rem; font-weight: 700; color: var(--accent-gold); }
+
+        .cart-float-btn {
+            position: fixed; bottom: 15px; right: 15px;
+            background: var(--accent-orange); color: white; padding: 8px 14px;
+            border-radius: 30px; border: none; font-size: 0.85rem; font-weight: 600;
+            cursor: pointer; box-shadow: 0 4px 15px rgba(255, 87, 34, 0.4);
+            display: flex; align-items: center; gap: 8px; z-index: 99;
+        }
+
+        .cart-badge {
+            background: white; color: var(--accent-orange); border-radius: 50%;
+            width: 20px; height: 20px; display: inline-flex;
+            justify-content: center; align-items: center; font-size: 0.75rem; font-weight: 700;
+        }
+
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); justify-content: center; align-items: center;
+            z-index: 1000; backdrop-filter: blur(4px);
+        }
+
+        .modal-box {
+            background: #1e1e1e; padding: 16px; border-radius: 10px;
+            width: 440px; max-width: 92%; max-height: 88vh; overflow-y: auto; border: 1px solid #444;
+        }
+
+        .modal-header { font-size: 1.1rem; font-weight: 700; font-family: 'Montserrat', sans-serif; margin-bottom: 10px; color: var(--accent-gold); }
+        .option-group-title { font-weight: 600; margin: 8px 0 5px 0; color: var(--accent-orange); border-bottom: 1px solid #333; font-size: 0.85rem; }
+        .option-item { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; font-size: 0.85rem; }
+        .cart-item-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding: 6px 0; font-size: 0.85rem; }
+        .qty-btn { background: #333; color: white; border: none; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+
+        .form-group { margin-bottom: 8px; }
+        .form-group label { display: block; margin-bottom: 3px; font-size: 0.8rem; font-weight: 500; }
+        .form-control { width: 100%; padding: 7px 10px; background: #2c2c2c; border: 1px solid #444; color: white; border-radius: 5px; font-size: 0.85rem; }
+        .btn-action { padding: 7px 12px; border: none; border-radius: 5px; font-weight: 600; cursor: pointer; font-size: 0.82rem; }
+        .btn-success { background: var(--accent-green); color: white; }
+        .btn-danger { background: var(--accent-red); color: white; }
+        .btn-primary { background: #2980b9; color: white; }
+
+        .copy-card {
+            background: rgba(255, 193, 7, 0.08); border: 1px solid var(--accent-gold);
+            border-radius: 6px; padding: 8px; margin-bottom: 10px;
+        }
+
+        .selection-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 8px; }
+        .select-btn { background: #2a2a2a; border: 1px solid #444; color: white; padding: 6px 3px; border-radius: 5px; font-size: 0.75rem; cursor: pointer; text-align: center; }
+        .select-btn.active { background: var(--accent-orange); border-color: var(--accent-orange); font-weight: 600; }
+
+        /* Animated Screensaver */
+        #screensaver-overlay {
+            display: none; position: fixed; top:0; left:0; width:100vw; height:100vh;
+            background: #0d0d0d; z-index: 9999; flex-direction: column;
+            justify-content: center; align-items: center; color: white; text-align: center;
+        }
+        .saver-logo {
+            font-size: 5rem; font-weight: 900; color: var(--accent-gold);
+            animation: pulse 2s infinite ease-in-out;
+        }
+        .saver-text { font-size: 1.5rem; color: var(--accent-orange); margin-top: 10px; }
+        @keyframes pulse { 0% { transform: scale(0.9); opacity: 0.8; } 50% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(0.9); opacity: 0.8; } }
+
+        /* Thermal Printing */
+        @media print {
+            body * { visibility: hidden !important; }
+            #receipt-print-area, #receipt-print-area *, #report-print-area, #report-print-area * { visibility: visible !important; }
+            #receipt-print-area, #report-print-area {
+                position: absolute !important; left: 0 !important; top: 0 !important;
+                width: 76mm !important; color: #000 !important; background: #fff !important;
+                font-family: Arial, Helvetica, sans-serif !important; padding: 4px !important;
+                display: block !important; line-height: 1.3 !important;
+            }
+            .no-print { display: none !important; }
+        }
+
+        #receipt-print-area, #report-print-area { display: none; }
+        .receipt-header-title { font-size: 16px; font-weight: 800; margin-bottom: 2px; font-family: 'Montserrat', Arial, sans-serif; text-transform: uppercase; }
+        .receipt-sub-text { font-size: 12px; font-weight: 600; }
+        .receipt-meta-text { font-size: 13px; font-weight: 600; margin: 3px 0; }
+        .receipt-item-title { font-size: 14px; font-weight: 800; }
+        .receipt-item-sub { font-size: 12px; font-weight: 600; margin-left: 5px; }
+        .receipt-total-text { font-size: 18px; font-weight: 900; }
+        .receipt-footer-text { font-size: 13px; font-weight: 700; margin-top: 6px; }
+        .receipt-divider { border-bottom: 2px dashed #000; margin: 6px 0; }
+    </style>
+</head>
+<body>
+
+    <div id="screensaver-overlay" onclick="resetScreensaverTimer()">
+        <div class="saver-logo">🥙 RIZWAN</div>
+        <div class="saver-text">RESTAURANT SOFTWARE POS</div>
+        <p style="margin-top: 15px; color: var(--text-sub); font-size: 0.9rem;">Toque en cualquier lugar para continuar</p>
+    </div>
+
+    <div id="bg-slideshow" class="bg-slideshow"></div>
+    <div class="bg-overlay"></div>
+
+    <div class="brand-header no-print">
+        <div class="brand-logo-title">
+            <div class="brand-logo">
+                <img src="icon-192.png" alt="Logo" onerror="this.style.display='none'; this.parentElement.innerHTML='🥙';">
+            </div>
+            <div class="brand-info">
+                <h1>RIZWAN RESTAURANT SOFTWARE POS</h1>
+                <p>📞 631951010 / 631951010 | 🛵 Servicio a Domicilio (Min. 10€)</p>
+                <p style="font-size:0.7rem; color:var(--accent-gold);">🕒 L-J: 12:30-00:00 | V: 12:30-14:30 / 18:00-01:00 | S-D: 12:30-01:00</p>
+            </div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+            <button id="pwa-install-btn" class="pwa-install-btn" onclick="installPWA()">📲 Install App</button>
+            <div class="halal-badge">حلال HALAL ☪️</div>
+        </div>
+    </div>
+
+    <div class="header-nav no-print">
+        <button class="nav-btn active" onclick="switchTab('pos')">🛒 POS Order Screen</button>
+        <button class="nav-btn" onclick="switchTab('admin')">🔒 Admin Dashboard</button>
+        <button class="nav-btn" onclick="switchTab('reports')">📊 Sales Reports</button>
+        <button class="nav-btn" style="background:#27ae60;" onclick="openCashDrawer()">💵 Open Drawer</button>
+    </div>
+
+    <div class="container no-print">
+        <div id="pos-tab" class="tab-content active">
+            <div id="category-fast-nav" class="category-fast-nav"></div>
+            <div id="dishes-container"></div>
+        </div>
+
+        <div id="admin-tab" class="tab-content">
+            <h2 id="admin-form-title" style="margin-bottom:12px; color:var(--accent-gold); font-size:1.2rem; font-family:'Montserrat', sans-serif;">Add / Edit Item</h2>
+            <div style="background: var(--card-bg); padding:12px; border-radius:8px; max-width:600px; border:1px solid #333;">
+                <input type="hidden" id="adm-edit-id">
+                
+                <div class="form-group">
+                    <label>Select Category:</label>
+                    <select id="adm-cat-select" class="form-control" onchange="toggleCatInput(this.value)"></select>
+                </div>
+
+                <div class="form-group" id="custom-cat-box" style="display:none;">
+                    <label style="color:var(--accent-green);">New Category Name:</label>
+                    <input type="text" id="adm-cat-custom" class="form-control" placeholder="e.g. Pizzas / Kebabs">
+                </div>
+
+                <div class="form-group">
+                    <label>Dish Name:</label>
+                    <input type="text" id="adm-name" class="form-control" placeholder="e.g. Doner Kebab Special">
+                </div>
+
+                <div class="form-group" style="background:#282828; padding:8px; border-radius:5px; border:1px solid #444;">
+                    <label style="color:var(--accent-gold); font-weight:600;">Dish Image Option:</label>
+                    <input type="text" id="adm-image-url" class="form-control" placeholder="Image URL (e.g. https://.../image.jpg)" style="margin-bottom:5px;">
+                    <div style="font-size:0.75rem; text-align:center; color:var(--text-sub); margin:3px 0;">-- OR Upload Local File --</div>
+                    <input type="file" id="adm-image-file" class="form-control" accept="image/*" onchange="handleImageUpload(event)">
+                    <input type="hidden" id="adm-image-base64">
+                </div>
+
+                <div class="form-group copy-card">
+                    <label style="color:var(--accent-gold); font-weight:700;">📋 Copy Customization Groups From Existing Item:</label>
+                    <select id="adm-copy-source-select" class="form-control" onchange="copyGroupsFromSelectedDish(this.value)">
+                        <option value="">-- Select Item to Copy --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Sub-Selection Groups (Carne, Salsa, Bebidas, etc.):</label>
+                    <div id="groups-builder-container"></div>
+                    <button type="button" class="btn-action btn-primary" onclick="addGroupBuilderField()" style="width:100%; margin-top:5px;">+ Add Sub-Group</button>
+                </div>
+
+                <div class="form-group">
+                    <label>Base Price (€):</label>
+                    <input type="number" id="adm-price" step="0.01" class="form-control" placeholder="0.00">
+                </div>
+
+                <div style="display:flex; gap:8px; margin-top:12px;">
+                    <button class="btn-action btn-success" style="flex:1;" onclick="saveDish()">Save Item</button>
+                    <button class="btn-action btn-danger" id="cancel-edit-btn" style="display:none;" onclick="resetAdminForm()">Cancel</button>
+                </div>
+            </div>
+
+            <h3 style="margin:16px 0 8px 0; font-size:1rem;">Existing Menu Items</h3>
+            <div id="admin-dishes-list"></div>
+        </div>
+
+        <div id="reports-tab" class="tab-content">
+            <h2 style="font-size:1.2rem; margin-bottom:10px;">Sales & Analytics</h2>
+            <div style="margin:10px 0; display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn-action btn-primary" onclick="renderReports('daily')">Daily Summary</button>
+                <button class="btn-action btn-primary" onclick="renderReports('weekly')">Weekly Summary</button>
+                <button class="btn-action btn-primary" onclick="renderReports('monthly')">Monthly Summary</button>
+                <button class="btn-action btn-primary" onclick="renderReports('all')">All Sales</button>
+                <button class="btn-action btn-success" onclick="printDailyReport()">🖨️ Imprimir Reporte Diario</button>
+            </div>
+            <div id="reports-summary-box" style="background:var(--card-bg); padding:12px; border-radius:8px; margin-bottom:12px;"></div>
+            <div id="reports-table-container"></div>
+        </div>
+    </div>
+
+    <button id="main-cart-btn" class="cart-float-btn no-print" onclick="openCartModal()">
+        <span>🛒 Order Basket</span>
+        <span id="cart-count-badge" class="cart-badge">0</span>
+    </button>
+
+    <div id="custom-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div id="modal-dish-header" class="modal-header">Custom Options</div>
+            <div id="modal-options-body"></div>
+            <div style="margin-top:12px; border-top:1px solid #333; padding-top:8px; display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:1rem; font-weight:bold;">Total: <span style="color:var(--accent-gold);">€<span id="modal-calculated-price">0.00</span></span></span>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+                <button class="btn-action btn-danger" onclick="closeCustomModal()">Cancel</button>
+                <button class="btn-action btn-success" onclick="confirmAddToCart()">Add To Order</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="cart-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">🛒 Order Basket</div>
+            <div id="cart-modal-items"></div>
+            
+            <div style="margin-top:12px; border-top:1px solid #444; padding-top:8px;">
+                <div class="form-group">
+                    <label style="color:var(--accent-gold);">Tipo de Pedido:</label>
+                    <div class="selection-grid">
+                        <button type="button" class="select-btn active" id="btn-tipo-aqui" onclick="setOrderType('Para Aquí')">🍽️ Para Aquí</button>
+                        <button type="button" class="select-btn" id="btn-tipo-llevar" onclick="setOrderType('Para Llevar')">🛍️ Para Llevar</button>
+                        <button type="button" class="select-btn" id="btn-tipo-domicilio" onclick="setOrderType('A Domicilio')">🛵 Domicilio</button>
+                    </div>
+                </div>
+
+                <div id="domicilio-details-box" style="display:none; background:#252525; padding:8px; border-radius:6px; margin-bottom:8px;">
+                    <input type="text" id="cust-phone" class="form-control" placeholder="Teléfono (Phone)" style="margin-bottom:5px;" oninput="lookupCustomerByPhone(this.value)">
+                    <input type="text" id="cust-name" class="form-control" placeholder="Nombre (Client Name)" style="margin-bottom:5px;">
+                    <input type="text" id="cust-address" class="form-control" placeholder="Dirección (Address)" style="margin-bottom:5px;">
+                    <p id="phone-match-alert" style="font-size:0.75rem; color:var(--accent-green); display:none; margin-top:2px;">✔ Customer found! Details filled automatically.</p>
+                </div>
+
+                <div class="form-group" id="generic-cust-box">
+                    <input type="text" id="cust-info-optional" class="form-control" placeholder="Mesa / Client Note (Optional)">
+                </div>
+
+                <div class="form-group">
+                    <label style="color:var(--accent-gold);">Método de Pago:</label>
+                    <div class="selection-grid" style="grid-template-columns: 1fr 1fr;">
+                        <button type="button" class="select-btn active" id="btn-pay-efectivo" onclick="setPaymentMethod('Efectivo')">💵 Efectivo</button>
+                        <button type="button" class="select-btn" id="btn-pay-tarjeta" onclick="setPaymentMethod('Tarjeta')">💳 Tarjeta</button>
+                    </div>
+                </div>
+
+                <h3 style="display:flex; justify-content:space-between; margin:8px 0; font-size:1.1rem;">
+                    <span>Total:</span>
+                    <span style="color:var(--accent-gold);">€<span id="cart-modal-total">0.00</span></span>
+                </h3>
+                
+                <div style="display:flex; gap:8px;">
+                    <button class="btn-action btn-danger" style="flex:1;" onclick="closeCartModal()">Volver</button>
+                    <button class="btn-action btn-success" style="flex:1.2;" onclick="processCheckout()">Enviar y Imprimir 🖨️</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="receipt-print-area">
+        <div style="text-align:center;">
+            <h2 class="receipt-header-title">RIZWAN RESTAURANT SOFTWARE POS</h2>
+            <p class="receipt-sub-text">Comida Halal ☪️</p>
+            <p class="receipt-sub-text">Tel: 631951010 / 631951010</p>
+            <p class="receipt-sub-text">Servicio a Domicilio Min. 10€</p>
+            <div class="receipt-divider"></div>
+        </div>
+        <p class="receipt-meta-text" style="font-size: 15px; font-weight: 900; background: #eee; padding: 2px; text-align: center;">Nº PEDIDO: <span id="print-ord-id"></span></p>
+        <p class="receipt-meta-text"><strong>FECHA: </strong><span id="print-ord-date"></span></p>
+        <p class="receipt-meta-text"><strong>TIPO: </strong><span id="print-ord-type" style="font-size:15px; font-weight:900;"></span></p>
+        <p class="receipt-meta-text"><strong>PAGO: </strong><span id="print-ord-pay"></span></p>
+        
+        <div id="print-ord-cust-box" class="receipt-meta-text" style="margin-top:4px;"></div>
+        
+        <div class="receipt-divider"></div>
+        <div id="print-ord-items"></div>
+        <div class="receipt-divider"></div>
+        <p class="receipt-total-text" style="text-align:right;"><strong>TOTAL: €<span id="print-ord-total"></span></strong></p>
+        <div class="receipt-divider"></div>
+        <div style="text-align:center; margin-top:8px;">
+            <p class="receipt-footer-text">¡Gracias por su visita!</p>
+        </div>
+    </div>
+
+    <div id="report-print-area">
+        <div style="text-align:center;">
+            <h2 class="receipt-header-title">RIZWAN RESTAURANT POS</h2>
+            <p class="receipt-sub-text">REPORTE DIARIO DE VENTAS</p>
+            <p class="receipt-meta-text"><strong>FECHA: </strong><span id="rpt-print-date"></span></p>
+            <div class="receipt-divider"></div>
+        </div>
+        <div id="rpt-print-body"></div>
+        <div class="receipt-divider"></div>
+        <p class="receipt-total-text" style="text-align:right;"><strong>TOTAL VENTAS: €<span id="rpt-print-total"></span></strong></p>
+        <div class="receipt-divider"></div>
+    </div>
+
+<script>
+    /* 1. ANDROID KIOSK & BACK BUTTON CONTROL */
+    history.pushState(null, null, location.href);
+    window.onpopstate = function () {
+        history.go(1);
+    };
+
+    /* 2. CASH DRAWER & NATIVE THERMAL PRINTER BRIDGING */
+    function openCashDrawer() {
+        const openDrawerCommand = "\x1B\x70\x00\x19\xFA"; // Standard ESC/POS Cash Drawer Command
+        if (window.AndroidPrint && window.AndroidPrint.openDrawer) {
+            window.AndroidPrint.openDrawer(openDrawerCommand);
+        } else {
+            console.log("Cash Drawer Signal Triggered");
+        }
+    }
+
+    /* 3. INDEXEDDB DATABASE SYSTEM */
+    let db;
+    const dbRequest = indexedDB.open("RizwanPOS_DB", 1);
+
+    dbRequest.onupgradeneeded = function(e) {
+        db = e.target.result;
+        if (!db.objectStoreNames.contains("menu")) {
+            db.createObjectStore("menu", { keyPath: "id" });
+        }
+        if (!db.objectStoreNames.contains("sales")) {
+            db.createObjectStore("sales", { keyPath: "id" });
+        }
+    };
+
+    dbRequest.onsuccess = function(e) {
+        db = e.target.result;
+        loadInitialData();
+    };
+
+    dbRequest.onerror = function(e) {
+        console.error("IndexedDB Error: ", e);
+    };
+
+    let menu = [];
+    let sales = [];
+    let cart = [];
+    let activeCustomDish = null;
+
+    const COMMON_GROUPS = {
+        carne: { title: "Carne", type: "single", options: [{ name: "Pollo", price: 0 }, { name: "Ternera", price: 0 }, { name: "Mixto", price: 0 }] },
+        salsa: { title: "Salsa", type: "multiple", options: [{ name: "Salsa Blanca", price: 0 }, { name: "Salsa Picante", price: 0 }, { name: "Sin Salsa", price: 0 }] },
+        bebidas: { title: "Bebidas", type: "single", options: [{ name: "Coca Cola", price: 0 }, { name: "Fanta Naranja", price: 0 }, { name: "Fanta Limón", price: 0 }, { name: "Sprite", price: 0 }, { name: "Agua", price: 0 }] },
+        ingredientes: { title: "Ingredientes (Sin)", type: "multiple", options: [{ name: "Sin Lechuga", price: 0 }, { name: "Sin Tomate", price: 0 }, { name: "Sin Cebolla", price: 0 }] }
+    };
+
+    const defaultMenu = [
+        { id: 101, category: "Menú Kebab", name: "1. Menú Kebab Completo", price: 7.00, image: "https://images.unsplash.com/photo-1561758033-d89a9ad46330?auto=format&fit=crop&w=500&q=80", groups: [COMMON_GROUPS.carne, COMMON_GROUPS.salsa, COMMON_GROUPS.ingredientes, COMMON_GROUPS.bebidas] },
+        { id: 102, category: "Menú Kebab", name: "2. Menú Kebab Solo Carne", price: 7.60, image: "", groups: [COMMON_GROUPS.carne, COMMON_GROUPS.salsa, COMMON_GROUPS.bebidas] },
+        { id: 201, category: "Menú Durum", name: "3. Menú Durum Completo", price: 7.50, image: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=500&q=80", groups: [COMMON_GROUPS.carne, COMMON_GROUPS.salsa, COMMON_GROUPS.ingredientes, COMMON_GROUPS.bebidas] },
+        { id: 401, category: "Hamburguesas", name: "Menú Hamburguesa Completo", price: 6.50, image: "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=500&q=80", groups: [COMMON_GROUPS.bebidas] },
+        { id: 601, category: "Pizzas", name: "Pizza Marguerita", price: 7.00, image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=500&q=80", groups: [] },
+        { id: 701, category: "Raciones", name: "Patatas Fritas", price: 2.50, image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=500&q=80", groups: [] }
+    ];
+
+    function loadInitialData() {
+        const tx = db.transaction(["menu", "sales"], "readonly");
+        const menuStore = tx.objectStore("menu");
+        const salesStore = tx.objectStore("sales");
+
+        const menuReq = menuStore.getAll();
+        menuReq.onsuccess = function() {
+            if (menuReq.result.length > 0) {
+                menu = menuReq.result;
+            } else {
+                menu = defaultMenu;
+                saveAllMenuToDB();
+            }
+            renderPOS();
+        };
+
+        const salesReq = salesStore.getAll();
+        salesReq.onsuccess = function() {
+            sales = salesReq.result || [];
+        };
+    }
+
+    function saveAllMenuToDB() {
+        const tx = db.transaction("menu", "readwrite");
+        const store = tx.objectStore("menu");
+        store.clear();
+        menu.forEach(item => store.put(item));
+    }
+
+    function saveDishToDB(item) {
+        const tx = db.transaction("menu", "readwrite");
+        tx.objectStore("menu").put(item);
+    }
+
+    function deleteDishFromDB(id) {
+        const tx = db.transaction("menu", "readwrite");
+        tx.objectStore("menu").delete(id);
+    }
+
+    function saveSaleToDB(saleOrder) {
+        const tx = db.transaction("sales", "readwrite");
+        tx.objectStore("sales").put(saleOrder);
+    }
+
+    /* SCREEN SAVER & KEEP SCREEN ON TIMER */
+    let idleTimer;
+    function resetScreensaverTimer() {
+        document.getElementById('screensaver-overlay').style.display = 'none';
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => {
+            document.getElementById('screensaver-overlay').style.display = 'flex';
+        }, 120000); // 2 Minutes
+    }
+    window.onload = resetScreensaverTimer;
+    document.onmousemove = resetScreensaverTimer;
+    document.onkeypress = resetScreensaverTimer;
+    document.ontouchstart = resetScreensaverTimer;
+
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./service-worker.js')
+                .then(reg => console.log('SW Registered'))
+                .catch(err => console.log('SW Failed', err));
+        });
+    }
+
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        const btn = document.getElementById('pwa-install-btn');
+        if (btn) btn.style.display = 'block';
+    });
+
+    function installPWA() {
+        if (deferredPrompt) {
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then((choiceResult) => {
+                if (choiceResult.outcome === 'accepted') {
+                    document.getElementById('pwa-install-btn').style.display = 'none';
+                }
+                deferredPrompt = null;
+            });
+        }
+    }
+
+    const ADMIN_PASS = "1234";
+
+    async function requestWakeLock() {
+        try {
+            if ('wakeLock' in navigator) {
+                await navigator.wakeLock.request('screen');
+            }
+        } catch (err) { console.log("Wake Lock error:", err); }
+    }
+    requestWakeLock();
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === 'visible') requestWakeLock();
+    });
+
+    const bgImages = [
+        "https://images.unsplash.com/photo-1561758033-d89a9ad46330?auto=format&fit=crop&w=1350&q=80",
+        "https://images.unsplash.com/photo-1529042410759-befb1204b468?auto=format&fit=crop&w=1350&q=80",
+        "https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=1350&q=80",
+        "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1350&q=80"
+    ];
+    let bgIndex = 0;
+
+    function rotateBackground() {
+        const bgEl = document.getElementById('bg-slideshow');
+        if (bgEl) {
+            bgEl.style.backgroundImage = `url('${bgImages[bgIndex]}')`;
+            bgIndex = (bgIndex + 1) % bgImages.length;
+        }
+    }
+    setInterval(rotateBackground, 5500);
+    rotateBackground();
+
+    let selectedOrderType = "Para Aquí";
+    let selectedPaymentMethod = "Efectivo";
+
+    function switchTab(tab) {
+        if (tab === 'admin' || tab === 'reports') {
+            let p = prompt("🔒 Enter Admin Password:");
+            if (p !== ADMIN_PASS) { alert("Access Denied!"); return; }
+        }
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+        const cartBtn = document.getElementById('main-cart-btn');
+
+        if (tab === 'pos') {
+            document.querySelectorAll('.nav-btn')[0].classList.add('active');
+            document.getElementById('pos-tab').classList.add('active');
+            if (cartBtn) cartBtn.style.display = 'flex';
+            renderPOS();
+        } else if (tab === 'admin') {
+            document.querySelectorAll('.nav-btn')[1].classList.add('active');
+            document.getElementById('admin-tab').classList.add('active');
+            if (cartBtn) cartBtn.style.display = 'none';
+            closeCartModal();
+            renderAdmin();
+        } else if (tab === 'reports') {
+            document.querySelectorAll('.nav-btn')[2].classList.add('active');
+            document.getElementById('reports-tab').classList.add('active');
+            if (cartBtn) cartBtn.style.display = 'none';
+            closeCartModal();
+            renderReports('daily');
+        }
+    }
+
+    function toggleCatInput(val) {
+        document.getElementById('custom-cat-box').style.display = (val === '__NEW__') ? 'block' : 'none';
+    }
+
+    function handleImageUpload(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                document.getElementById('adm-image-base64').value = evt.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function addGroupBuilderField(groupData = null) {
+        const box = document.getElementById('groups-builder-container');
+        const gIndex = Date.now() + Math.random().toString().substr(2, 4);
+        const title = groupData ? groupData.title : '';
+        const type = groupData ? groupData.type : 'single';
+
+        const div = document.createElement('div');
+        div.className = 'group-builder-card';
+        div.style.background = '#222';
+        div.style.padding = '8px';
+        div.style.borderRadius = '6px';
+        div.style.marginBottom = '8px';
+
+        let optionsHtml = '';
+        if (groupData && groupData.options) {
+            groupData.options.forEach(opt => optionsHtml += createOptionRowHTML(opt.name, opt.price));
+        } else {
+            optionsHtml = createOptionRowHTML('', 0);
+        }
+
+        div.innerHTML = `
+            <div style="display:flex; gap:6px; margin-bottom:6px;">
+                <input type="text" class="form-control group-t-input" placeholder="Title (e.g. Salsa)" value="${title}">
+                <select class="form-control group-type-select">
+                    <option value="single" ${type === 'single' ? 'selected' : ''}>Single</option>
+                    <option value="multiple" ${type === 'multiple' ? 'selected' : ''}>Multiple</option>
+                </select>
+            </div>
+            <div class="options-container" id="opts-container-${gIndex}">${optionsHtml}</div>
+            <div style="display:flex; justify-content:space-between; margin-top:6px;">
+                <button type="button" class="btn-action btn-primary" style="font-size:0.75rem; padding:4px 8px;" onclick="addOptionRow('opts-container-${gIndex}')">+ Add Option</button>
+                <button type="button" class="btn-action btn-danger" style="font-size:0.75rem; padding:4px 8px;" onclick="this.parentElement.parentElement.remove()">Remove</button>
+            </div>
+        `;
+        box.appendChild(div);
+    }
+
+    function createOptionRowHTML(name = '', price = 0) {
+        return `
+            <div style="display:flex; gap:6px; margin-bottom:4px;">
+                <input type="text" class="form-control opt-name-input" placeholder="Option Name" value="${name}">
+                <input type="number" step="0.01" class="form-control opt-price-input" placeholder="+€" value="${price}" style="width:70px;">
+                <button type="button" class="btn-action btn-danger" style="padding:2px 6px;" onclick="this.parentElement.remove()">✕</button>
+            </div>
+        `;
+    }
+
+    function addOptionRow(containerId) {
+        const container = document.getElementById(containerId);
+        const div = document.createElement('div');
+        div.innerHTML = createOptionRowHTML('', 0);
+        container.appendChild(div.firstElementChild);
+    }
+
+    function copyGroupsFromSelectedDish(targetId) {
+        if (!targetId) return;
+        const targetDish = menu.find(m => m.id == targetId);
+        if (!targetDish || !targetDish.groups || targetDish.groups.length === 0) {
+            alert("This item has no customization groups to copy!");
+            return;
+        }
+        document.getElementById('groups-builder-container').innerHTML = '';
+        targetDish.groups.forEach(g => addGroupBuilderField(g));
+    }
+
+    function saveDish() {
+        const editId = document.getElementById('adm-edit-id').value;
+        const catSel = document.getElementById('adm-cat-select').value;
+        const catCustom = document.getElementById('adm-cat-custom').value.trim();
+        let cat = (catSel === '__NEW__') ? catCustom : catSel;
+        const name = document.getElementById('adm-name').value.trim();
+        const price = parseFloat(document.getElementById('adm-price').value);
+
+        const imgUrl = document.getElementById('adm-image-url').value.trim();
+        const imgBase64 = document.getElementById('adm-image-base64').value;
+        const image = imgBase64 || imgUrl || "";
+
+        if (!cat || !name || isNaN(price)) return alert("Fill all fields!");
+
+        const groups = [];
+        document.querySelectorAll('#groups-builder-container > .group-builder-card').forEach(gCard => {
+            const title = gCard.querySelector('.group-t-input').value.trim();
+            const type = gCard.querySelector('.group-type-select').value;
+            const options = [];
+            gCard.querySelectorAll('.options-container > div').forEach(oRow => {
+                const optName = oRow.querySelector('.opt-name-input').value.trim();
+                const optPrice = parseFloat(oRow.querySelector('.opt-price-input').value) || 0;
+                if (optName) options.push({ name: optName, price: optPrice });
+            });
+            if (title && options.length > 0) groups.push({ title, type, options });
+        });
+
+        let newItem;
+        if (editId) {
+            const idx = menu.findIndex(m => m.id == editId);
+            newItem = { id: Number(editId), category: cat, name, price, image, groups };
+            if (idx !== -1) menu[idx] = newItem;
+        } else {
+            newItem = { id: Date.now(), category: cat, name, price, image, groups };
+            menu.push(newItem);
+        }
+
+        saveDishToDB(newItem);
+        resetAdminForm();
+        renderAdmin();
+        alert("Saved successfully!");
+    }
+
+    function resetAdminForm() {
+        document.getElementById('adm-edit-id').value = '';
+        document.getElementById('adm-name').value = '';
+        document.getElementById('adm-price').value = '';
+        document.getElementById('adm-cat-custom').value = '';
+        document.getElementById('adm-image-url').value = '';
+        document.getElementById('adm-image-file').value = '';
+        document.getElementById('adm-image-base64').value = '';
+        document.getElementById('adm-copy-source-select').value = '';
+        document.getElementById('groups-builder-container').innerHTML = '';
+        document.getElementById('cancel-edit-btn').style.display = 'none';
+        document.getElementById('admin-form-title').innerText = "Add / Edit Item";
+    }
+
+    function renderAdmin() {
+        const catSel = document.getElementById('adm-cat-select');
+        const copySel = document.getElementById('adm-copy-source-select');
+        const list = document.getElementById('admin-dishes-list');
+        const categories = [...new Set(menu.map(m => m.category))];
+
+        catSel.innerHTML = `<option value="">-- Choose Category --</option><option value="__NEW__">+ New Category</option>`;
+        categories.forEach(c => catSel.innerHTML += `<option value="${c}">${c}</option>`);
+
+        copySel.innerHTML = `<option value="">-- Select Item to Copy --</option>`;
+        menu.forEach(m => {
+            if (m.groups && m.groups.length > 0) {
+                copySel.innerHTML += `<option value="${m.id}">[${m.category}] ${m.name}</option>`;
+            }
+        });
+
+        list.innerHTML = '';
+        menu.forEach(m => {
+            list.innerHTML += `
+                <div style="background:var(--card-bg); padding:8px 12px; border-radius:6px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        ${m.image ? `<img src="${m.image}" style="width:40px; height:40px; border-radius:4px; object-fit:cover;">` : '<div style="width:40px; height:40px; background:#333; border-radius:4px; display:flex; align-items:center; justify-content:center;">🥘</div>'}
+                        <div><strong>[${m.category}] ${m.name}</strong> - €${m.price.toFixed(2)}</div>
+                    </div>
+                    <div style="display:flex; gap:6px;">
+                        <button class="btn-action btn-primary" style="padding:4px 8px;" onclick="editDish(${m.id})">Edit</button>
+                        <button class="btn-action btn-danger" style="padding:4px 8px;" onclick="deleteDish(${m.id})">Delete</button>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function editDish(id) {
+        const dish = menu.find(m => m.id === id);
+        if (!dish) return;
+
+        resetAdminForm();
+        document.getElementById('adm-edit-id').value = dish.id;
+        document.getElementById('adm-cat-select').value = dish.category;
+        document.getElementById('adm-name').value = dish.name;
+        document.getElementById('adm-price').value = dish.price;
+        if(dish.image && dish.image.startsWith('http')) {
+            document.getElementById('adm-image-url').value = dish.image;
+        } else if(dish.image) {
+            document.getElementById('adm-image-base64').value = dish.image;
+        }
+
+        if (dish.groups && dish.groups.length > 0) {
+            dish.groups.forEach(g => addGroupBuilderField(g));
+        }
+
+        document.getElementById('cancel-edit-btn').style.display = 'inline-block';
+        document.getElementById('admin-form-title').innerText = "Edit Item: " + dish.name;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteDish(id) {
+        if (confirm("Delete this item?")) {
+            menu = menu.filter(m => m.id !== id);
+            deleteDishFromDB(id);
+            renderAdmin();
+        }
+    }
+
+    function renderPOS() {
+        const nav = document.getElementById('category-fast-nav');
+        const container = document.getElementById('dishes-container');
+
+        nav.innerHTML = `<button class="cat-chip active" onclick="scrollToCat('all')">ALL</button>`;
+        container.innerHTML = '';
+
+        const categories = [...new Set(menu.map(m => m.category))];
+        categories.forEach(c => {
+            const catId = 'cat-sec-' + c.replace(/\s+/g, '-');
+            nav.innerHTML += `<button class="cat-chip" onclick="scrollToCat('${catId}')">${c}</button>`;
+
+            const sec = document.createElement('div');
+            sec.className = 'category-sec';
+            sec.id = catId;
+            sec.innerHTML = `<div class="category-title">${c}</div>`;
+
+            const grid = document.createElement('div');
+            grid.className = 'dishes-grid';
+
+            menu.filter(m => m.category === c).forEach(d => {
+                const imgHtml = d.image 
+                    ? `<img src="${d.image}" class="dish-img" alt="${d.name}" onerror="this.style.display='none'">` 
+                    : `<div class="dish-img" style="display:flex; align-items:center; justify-content:center; font-size:2rem;">🥙</div>`;
+
+                grid.innerHTML += `
+                    <div class="dish-card" onclick="openCustomModal(${d.id})">
+                        ${imgHtml}
+                        <div class="dish-content">
+                            <div>
+                                <div class="dish-title">${d.name}</div>
+                                <div class="dish-desc">${(d.groups || []).length} Options</div>
+                            </div>
+                            <div class="dish-price">€${d.price.toFixed(2)}</div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            sec.appendChild(grid);
+            container.appendChild(sec);
+        });
+    }
+
+    function scrollToCat(id) {
+        if (id === 'all') window.scrollTo({ top: 0, behavior: 'smooth' });
+        else {
+            const el = document.getElementById(id);
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }
+    }
+
+    function openCustomModal(id) {
+        activeCustomDish = menu.find(m => m.id === id);
+        document.getElementById('modal-dish-header').innerText = activeCustomDish.name;
+        const body = document.getElementById('modal-options-body');
+        body.innerHTML = '';
+
+        if (!activeCustomDish.groups || activeCustomDish.groups.length === 0) {
+            body.innerHTML = '<p style="font-size:0.85rem;">Standard preparation.</p>';
+        } else {
+            activeCustomDish.groups.forEach((g, gIdx) => {
+                let html = `<div class="option-group-title">${g.title}</div>`;
+                g.options.forEach((o, oIdx) => {
+                    const inputType = g.type === 'single' ? 'radio' : 'checkbox';
+                    const inputName = g.type === 'single' ? `group_rad_${gIdx}` : `group_chk_${gIdx}_${oIdx}`;
+                    const priceLabel = o.price > 0 ? ` (+€${o.price.toFixed(2)})` : '';
+
+                    html += `
+                        <div class="option-item">
+                            <label for="opt_${gIdx}_${oIdx}">${o.name}${priceLabel}</label>
+                            <input type="${inputType}" id="opt_${gIdx}_${oIdx}" name="${inputName}" class="modal-opt-input" data-price="${o.price}" data-group="${g.title}" data-name="${o.name}" onchange="updateModalCalculatedPrice()">
+                        </div>
+                    `;
+                });
+                body.innerHTML += html;
+            });
+        }
+        updateModalCalculatedPrice();
+        document.getElementById('custom-modal').style.display = 'flex';
+    }
+
+    function updateModalCalculatedPrice() {
+        if (!activeCustomDish) return;
+        let total = activeCustomDish.price;
+        document.querySelectorAll('.modal-opt-input:checked').forEach(input => {
+            total += parseFloat(input.dataset.price || 0);
+        });
+        document.getElementById('modal-calculated-price').innerText = total.toFixed(2);
+    }
+
+    function closeCustomModal() { document.getElementById('custom-modal').style.display = 'none'; }
+
+    function confirmAddToCart() {
+        const selected = [];
+        let addedPrice = 0;
+        document.querySelectorAll('.modal-opt-input:checked').forEach(input => {
+            const p = parseFloat(input.dataset.price || 0);
+            addedPrice += p;
+            selected.push(`${input.dataset.group}: ${input.dataset.name}`);
+        });
+
+        cart.push({
+            cartId: Date.now(),
+            id: activeCustomDish.id,
+            name: activeCustomDish.name,
+            price: activeCustomDish.price + addedPrice,
+            options: selected,
+            qty: 1
+        });
+
+        updateCartBadge();
+        closeCustomModal();
+    }
+
+    function updateCartBadge() {
+        const count = cart.reduce((sum, item) => sum + item.qty, 0);
+        document.getElementById('cart-count-badge').innerText = count;
+    }
+
+    function setOrderType(type) {
+        selectedOrderType = type;
+        document.getElementById('btn-tipo-aqui').classList.remove('active');
+        document.getElementById('btn-tipo-llevar').classList.remove('active');
+        document.getElementById('btn-tipo-domicilio').classList.remove('active');
+
+        if (type === 'Para Aquí') document.getElementById('btn-tipo-aqui').classList.add('active');
+        else if (type === 'Para Llevar') document.getElementById('btn-tipo-llevar').classList.add('active');
+        else if (type === 'A Domicilio') document.getElementById('btn-tipo-domicilio').classList.add('active');
+
+        document.getElementById('domicilio-details-box').style.display = (type === 'A Domicilio') ? 'block' : 'none';
+        document.getElementById('generic-cust-box').style.display = (type === 'A Domicilio') ? 'none' : 'block';
+    }
+
+    /* AUTO LOOKUP CUSTOMER BY PHONE NUMBER */
+    function lookupCustomerByPhone(phoneQuery) {
+        const alertBox = document.getElementById('phone-match-alert');
+        const q = phoneQuery.trim();
+        
+        if (q.length < 3) {
+            alertBox.style.display = 'none';
+            return;
+        }
+
+        const match = sales.slice().reverse().find(s => s.custPhone && s.custPhone.trim() === q);
+
+        if (match) {
+            document.getElementById('cust-name').value = match.custName || '';
+            document.getElementById('cust-address').value = match.custAddress || '';
+            alertBox.style.display = 'block';
+        } else {
+            alertBox.style.display = 'none';
+        }
+    }
+
+    function setPaymentMethod(method) {
+        selectedPaymentMethod = method;
+        document.getElementById('btn-pay-efectivo').classList.remove('active');
+        document.getElementById('btn-pay-tarjeta').classList.remove('active');
+        if (method === 'Efectivo') document.getElementById('btn-pay-efectivo').classList.add('active');
+        else document.getElementById('btn-pay-tarjeta').classList.add('active');
+    }
+
+    function openCartModal() {
+        const container = document.getElementById('cart-modal-items');
+        container.innerHTML = '';
+        let total = 0;
+
+        cart.forEach(item => {
+            total += item.price * item.qty;
+            container.innerHTML += `
+                <div class="cart-item-row">
+                    <div>
+                        <strong>${item.name}</strong> - €${item.price.toFixed(2)}<br>
+                        <span style="font-size:0.72rem; color:var(--text-sub);">${item.options.join(', ')}</span>
+                    </div>
+                    <div>
+                        <button class="qty-btn" onclick="changeQty(${item.cartId}, -1)">-</button>
+                        <span style="margin:0 6px;">${item.qty}</span>
+                        <button class="qty-btn" onclick="changeQty(${item.cartId}, 1)">+</button>
+                    </div>
+                </div>
+            `;
+        });
+
+        document.getElementById('cart-modal-total').innerText = total.toFixed(2);
+        document.getElementById('cart-modal').style.display = 'flex';
+    }
+
+    function closeCartModal() { document.getElementById('cart-modal').style.display = 'none'; }
+
+    function changeQty(cartId, delta) {
+        const item = cart.find(c => c.cartId === cartId);
+        if (item) {
+            item.qty += delta;
+            if (item.qty <= 0) cart = cart.filter(c => c.cartId !== cartId);
+        }
+        updateCartBadge();
+        openCartModal();
+    }
+
+    function generateUniqueOrderId() {
+        const d = new Date();
+        const dateStr = d.getFullYear().toString() +
+            String(d.getMonth() + 1).padStart(2, '0') +
+            String(d.getDate()).padStart(2, '0');
+        const timeStr = String(d.getHours()).padStart(2, '0') +
+            String(d.getMinutes()).padStart(2, '0') +
+            String(d.getSeconds()).padStart(2, '0');
+        const randomSuffix = Math.floor(100 + Math.random() * 900);
+        return `ORD-${dateStr}-${timeStr}-${randomSuffix}`;
+    }
+
+    function processCheckout() {
+        if (cart.length === 0) return alert("Carrito vacío!");
+
+        let custName = "", custAddress = "", custPhone = "";
+        if (selectedOrderType === 'A Domicilio') {
+            custName = document.getElementById('cust-name').value.trim();
+            custAddress = document.getElementById('cust-address').value.trim();
+            custPhone = document.getElementById('cust-phone').value.trim();
+            if (!custName || !custAddress) return alert("Rellene los datos de entrega.");
+        } else {
+            custName = document.getElementById('cust-info-optional').value.trim();
+        }
+
+        const now = new Date();
+        const orderId = generateUniqueOrderId();
+        const total = parseFloat(document.getElementById('cart-modal-total').innerText);
+
+        const order = { id: orderId, date: now.toISOString(), type: selectedOrderType, payment: selectedPaymentMethod, custName, custAddress, custPhone, total, items: [...cart] };
+        sales.push(order);
+        saveSaleToDB(order);
+
+        document.getElementById('print-ord-id').innerText = order.id;
+        document.getElementById('print-ord-date').innerText = now.toLocaleString();
+        document.getElementById('print-ord-type').innerText = order.type;
+        document.getElementById('print-ord-pay').innerText = order.payment;
+        document.getElementById('print-ord-total').innerText = order.total.toFixed(2);
+
+        const custBox = document.getElementById('print-ord-cust-box');
+        custBox.innerHTML = (order.type === 'A Domicilio') ? `<p><strong>CLIENTE:</strong> ${order.custName}</p><p><strong>DIR:</strong> ${order.custAddress}</p><p><strong>TEL:</strong> ${order.custPhone}</p>` : `<p><strong>INFO:</strong> ${order.custName}</p>`;
+
+        let itemsHtml = '';
+        order.items.forEach(i => {
+            itemsHtml += `<div style="display:flex; justify-content:space-between;" class="receipt-item-title"><span>${i.name} x${i.qty}</span><span>€${(i.price * i.qty).toFixed(2)}</span></div>`;
+            if (i.options.length > 0) itemsHtml += `<div class="receipt-item-sub">• ${i.options.join('<br>• ')}</div>`;
+        });
+        document.getElementById('print-ord-items').innerHTML = itemsHtml;
+
+        openCashDrawer(); // Trigger cash drawer signal on checkout
+
+        closeCartModal();
+        cart = [];
+        updateCartBadge();
+
+        setTimeout(() => {
+            if (window.AndroidPrint && window.AndroidPrint.printReceipt) {
+                window.AndroidPrint.printReceipt();
+            } else {
+                window.print();
+            }
+        }, 300);
+    }
+
+    let currentReportFilter = 'daily';
+    function renderReports(filter = 'daily') {
+        currentReportFilter = filter;
+        const box = document.getElementById('reports-summary-box');
+        const container = document.getElementById('reports-table-container');
+        
+        const now = new Date();
+        const filteredSales = sales.filter(s => {
+            const d = new Date(s.date);
+            if (filter === 'daily') return d.toDateString() === now.toDateString();
+            else if (filter === 'weekly') return d >= new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+            else if (filter === 'monthly') return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+            return true;
+        });
+
+        let sum = 0;
+        let count = filteredSales.length;
+        let html = `<table border="1" style="width:100%; border-collapse:collapse; background:var(--card-bg); font-size:0.85rem; text-align:left;">
+            <tr style="background:#222; color:var(--accent-gold);">
+                <th style="padding:6px;">ID</th>
+                <th style="padding:6px;">Date & Time</th>
+                <th style="padding:6px;">Type</th>
+                <th style="padding:6px;">Payment</th>
+                <th style="padding:6px;">Total</th>
+            </tr>`;
+        
+        filteredSales.forEach(s => {
+            sum += s.total;
+            html += `<tr>
+                <td style="padding:6px;">${s.id}</td>
+                <td style="padding:6px;">${new Date(s.date).toLocaleString()}</td>
+                <td style="padding:6px;">${s.type}</td>
+                <td style="padding:6px;">${s.payment}</td>
+                <td style="padding:6px; font-weight:bold; color:var(--accent-gold);">€${s.total.toFixed(2)}</td>
+            </tr>`;
+        });
+        html += `</table>`;
+
+        box.innerHTML = `
+            <h3 style="font-size:1rem; color:var(--accent-gold);">Summary (${filter.toUpperCase()})</h3>
+            <p><strong>Total Orders:</strong> ${count}</p>
+            <p><strong>Total Revenue:</strong> €${sum.toFixed(2)}</p>
+        `;
+        container.innerHTML = html;
+    }
+
+    function printDailyReport() {
+        const now = new Date();
+        const dailySales = sales.filter(s => new Date(s.date).toDateString() === now.toDateString());
+        
+        let sum = 0;
+        let bodyHtml = '';
+        dailySales.forEach(s => {
+            sum += s.total;
+            bodyHtml += `
+                <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+                    <span>${s.id} (${s.type})</span>
+                    <span>€${s.total.toFixed(2)}</span>
+                </div>
+            `;
+        });
+
+        document.getElementById('rpt-print-date').innerText = now.toLocaleDateString() + " " + now.toLocaleTimeString();
+        document.getElementById('rpt-print-body').innerHTML = bodyHtml || '<p style="font-size:12px;">Sin ventas hoy.</p>';
+        document.getElementById('rpt-print-total').innerText = sum.toFixed(2);
+
+        setTimeout(() => {
+            if (window.AndroidPrint && window.AndroidPrint.printReceipt) {
+                window.AndroidPrint.printReceipt();
+            } else {
+                window.print();
+            }
+        }, 300);
+    }
+</script>
+</body>
+</html>
